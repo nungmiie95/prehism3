@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🇹🇭 แนวข้อสอบประวัติศาสตร์ ม.3 - ติวก่อนสอบ</title>
+    
+    <!-- นำเข้าฟอนต์ภาษาไทย (Prompt) จาก Google Fonts เพื่อความอ่านง่ายและทันสมัย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS Variables & Reset --- */
+        :root {
+            --primary: #4A90E2;      /* สีฟ้าสดใส สบายตา */
+            --primary-dark: #357ABD;
+            --accent: #FF9F43;       /* สีส้ม กระตุ้นพลังงาน */
+            --success: #2ECC71;      /* สีเขียว เฉลย */
+            --bg-color: #F0F4F8;     /* สีพื้นหลังเทาอ่อน */
+            --text-main: #2C3E50;
+            --text-light: #7F8C8D;
+            --white: #FFFFFF;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --radius: 15px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px; /* Padding สำหรับมือถือ */
+        }
+
+        /* --- Container --- */
+        #app {
+            width: 100%;
+            max-width: 700px; /* ความกว้างสูงสุดอ่านง่ายบน PC */
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            overflow: hidden;
+            min-height: 80vh; /* ความสูงขั้นต่ำ */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Header --- */
+        header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 25px 20px;
+            text-align: center;
+        }
+        header h1 { 
+            font-size: 1.6rem; 
+            margin-bottom: 5px; 
+            font-weight: 600;
+        }
+        header .course-info {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+            background-color: rgba(255,255,255,0.1);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        header p { 
+            font-size: 0.95rem; 
+            opacity: 0.9; 
+            font-weight: 300; 
+            margin-top: 5px;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background-color: #f8f9fa;
+            color: var(--text-light);
+            text-align: center;
+            padding: 15px;
+            font-size: 0.85rem;
+            border-top: 1px solid #eee;
+        }
+
+        /* --- Content Area --- */
+        main {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* จัดเนื้อหาให้อยู่กลางแนวตั้ง */
+        }
+
+        /* --- Sections (Pages) --- */
+        .page { display: none; animation: fadeIn 0.4s ease; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Components --- */
+        .card-intro {
+            text-align: center;
+            padding: 20px;
+        }
+        .intro-icon { font-size: 4rem; margin-bottom: 20px; display: block; }
+        
+        h2 { color: var(--primary); font-size: 1.3rem; margin-bottom: 15px; }
+        
+        .question-box {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+
+        /* ปุ่มตัวเลือก (Radio Styles) */
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .option-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: left;
+            font-size: 1rem;
+            font-family: 'Prompt', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            width: 100%;
+        }
+
+        .option-btn:hover { border-color: var(--primary); background: #eef6ff; }
+        .option-btn:active { transform: scale(0.98); }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: #eef6ff;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        /* สถานะเฉลย */
+        .option-btn.correct {
+            border-color: var(--success);
+            background: #eaffea;
+            color: #218c53;
+        }
+        .option-btn.wrong {
+            border-color: #ff6b6b;
+            background: #fff0f0;
+            color: #c0392b;
+        }
+
+        /* Feedback Box */
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #fff8e1; /* สีเหลืองอ่อน */
+            border-left: 5px solid var(--accent);
+            display: none;
+        }
+        .feedback h3 { font-size: 1rem; color: #d35400; margin-bottom: 5px; }
+        .feedback p { font-size: 0.95rem; color: #555; }
+
+        /* ปุ่มควบคุมหลัก */
+        .btn-main {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            font-family: 'Prompt', sans-serif;
+            box-shadow: 0 4px 10px rgba(255, 159, 67, 0.4);
+            transition: transform 0.2s;
+        }
+        .btn-main:active { transform: scale(0.95); }
+        .btn-main:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; }
+
+        /* Part 2: Matching */
+        .matching-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .matching-item p { margin-bottom: 8px; font-weight: 500; }
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1rem;
+            background: white;
+        }
+        .matching-result {
+            margin-top: 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .text-correct { color: var(--success); }
+        .text-wrong { color: #ff6b6b; }
+
+        /* Part 3: Textarea */
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+        }
+        
+        /* Hint/Guideline Box (New for Part 3) */
+        .guideline-box {
+            background-color: #e3f2fd; /* Light blue */
+            border: 2px dashed var(--primary); /* Dashed border to look like a note */
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            color: #555;
+            text-align: left;
+        }
+        .guideline-box h4 {
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .guideline-box ul {
+            padding-left: 25px;
+            margin-top: 5px;
+        }
+        .guideline-box li {
+            margin-bottom: 5px;
+        }
+
+        /* Score Summary */
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
+        }
+
+        /* Utility */
+        .progress-bar {
+            height: 6px;
+            background: #eee;
+            margin-bottom: 20px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            #app { margin: 20px; border-radius: 20px; }
+            .btn-main { width: auto; display: block; margin: 20px auto 0; min-width: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <header>
+        <h1>🇹🇭 แนวข้อสอบฝึกทำ</h1>
+        <div class="course-info">รายวิชา ประวัติศาสตร์ (ส23104)</div>
+        <p style="font-weight: 500;">สำหรับนักเรียน ชั้นมัธยมศึกษาปีที่ 3</p>
+    </header>
+
+    <main>
+        <!-- 1. หน้าแรก (Welcome) -->
+        <div id="page-welcome" class="page active">
+            <div class="card-intro">
+                <span class="intro-icon">🇹🇭</span>
+                <h2>ยินดีต้อนรับคนเก่ง!</h2>
+                <p style="margin-bottom: 20px;">
+                    แบบฝึกหัดนี้จะช่วยให้เราจำเนื้อหาได้แม่นขึ้นก่อนสอบจริง<br>
+                    ไม่ต้องกลัวผิดนะ ผิดก็แค่จำใหม่
+                </p>
+                <div style="background: #e3f2fd; padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 0.9rem;">
+                    <strong>คำแนะนำ:</strong> ใช้ฝึกทำเพื่อเตรียมสอบกลางภาค (ไม่ใช่ข้อสอบจริง ไม่เก็บคะแนน)
+                </div>
+                <button class="btn-main" onclick="startExam()">🚀 เริ่มทำแนวข้อสอบ</button>
+            </div>
+        </div>
+
+        <!-- 2. ตอนที่ 1: ปรนัย (Multiple Choice) -->
+        <div id="page-part1" class="page">
+            <div class="progress-bar"><div id="p1-progress" class="progress-fill"></div></div>
+            <p style="text-align: right; font-size: 0.9rem; color: #888;">ข้อที่ <span id="p1-current">1</span> / 20</p>
+            
+            <div class="question-box" id="p1-question-text">
+                คำถามจะปรากฏที่นี่...
+            </div>
+
+            <div class="options-grid" id="p1-options">
+                <!-- ตัวเลือกจะถูกสร้างด้วย JS -->
+            </div>
+
+            <div class="feedback" id="p1-feedback">
+                <h3 id="fb-title">💡 จำไว้นะ</h3>
+                <p id="fb-text">คำอธิบาย...</p>
+            </div>
+
+            <button id="p1-next-btn" class="btn-main" style="display:none;" onclick="nextQuestionPart1()">ไปข้อต่อไป ➜</button>
+        </div>
+
+        <!-- 3. ตอนที่ 2: จับคู่ (Matching) -->
+        <div id="page-part2" class="page">
+            <h2>ตอนที่ 2: จับคู่บุคคลและผลงาน</h2>
+            <p style="font-size: 0.9rem; margin-bottom: 20px; color: #666;">เลือกคำตอบที่ถูกต้องที่สุดให้ตรงกับข้อความทางซ้ายมือ</p>
+            
+            <div id="p2-container">
+                <!-- รายการจับคู่จะถูกสร้างด้วย JS -->
+            </div>
+
+            <button id="p2-submit-btn" class="btn-main" onclick="checkPart2()">ตรวจคำตอบ ✅</button>
+            <button id="p2-next-btn" class="btn-main" style="display:none; background-color: var(--primary);" onclick="goToPart3()">ไปตอนต่อไป ➜</button>
+        </div>
+
+        <!-- 4. ตอนที่ 3: อัตนัย (Short Answer) -->
+        <div id="page-part3" class="page">
+            <h2>ตอนที่ 3: ถาม-ตอบ สั้นๆ</h2>
+            <div class="question-box">
+                ให้นักเรียนบอกชื่อ "อาหารไทย" หรือ "ขนมไทย" ที่นักเรียนชอบกินที่สุดมา 1 อย่าง และบอกว่าทำไมถึงชอบ?
+            </div>
+            
+            <!-- Added Hint/Guideline Box here -->
+            <div class="guideline-box">
+                <h4>💡 ครูใบ้ให้นะ (แนวทางการตอบ)</h4>
+                <p>ถ้ายังนึกไม่ออก ลองเขียนเล่าให้ครูฟังตามหัวข้อนี้ดูครับ:</p>
+                <ul>
+                    <li>1. ชื่อเมนูคืออะไร? (เช่น ต้มยำกุ้ง, ขนมครก, ผัดไทย)</li>
+                    <li>2. รสชาติเป็นยังไง? (เช่น เปรี้ยวเผ็ด, หวานมัน, เค็มหน่อยๆ)</li>
+                    <li>3. เหตุผลที่ชอบ? (เช่น เพราะแม่ชอบทำให้กิน, เพราะมีสมุนไพรเยอะดี, หรือกินแล้วสดชื่น)</li>
+                </ul>
+            </div>
+
+            <textarea id="p3-answer" placeholder="พิมพ์คำตอบที่นี่... (ไม่ต้องกลัวผิด เขียนตามความเข้าใจเลย)"></textarea>
+            
+            <div class="feedback" id="p3-feedback" style="background-color: #e8f5e9; border-left-color: var(--success);">
+                <h3>👍 แนวคำตอบตัวอย่าง</h3>
+                <p>
+                    "ชอบ <strong>ต้มยำกุ้ง</strong> เพราะมีรสชาติครบ 3 รส (เปรี้ยว เค็ม เผ็ด) และใส่สมุนไพรอย่าง ข่า ตะไคร้ ใบมะกรูด ช่วยให้ร่างกายแข็งแรง"
+                    <br><br>
+                    <small>*คำตอบของหนูไม่จำเป็นต้องเหมือนเป๊ะ ขอแค่มีเหตุผลประกอบจ้ะ</small>
+                </p>
+            </div>
+
+            <button id="p3-submit-btn" class="btn-main" onclick="submitPart3()">ส่งคำตอบ</button>
+            <button id="p3-next-btn" class="btn-main" style="display:none;" onclick="finishExam()">ดูผลคะแนนรวม 🏆</button>
+        </div>
+
+        <!-- 5. หน้าสรุปผล (Summary) -->
+        <div id="page-summary" class="page">
+            <div class="card-intro">
+                <h2>🎉 ทำครบทุกข้อแล้ว!</h2>
+                <p>มาดูคะแนนความตั้งใจกัน</p>
+                
+                <div class="score-circle">
+                    <span id="total-score">0</span>
+                </div>
+                <p style="margin-bottom: 20px; font-size: 1.1rem; color: var(--primary-dark);">
+                    คะแนนเต็ม 30 คะแนน
+                </p>
+
+                <div style="background: #fff3e0; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                    <h3 id="cheer-msg" style="color: var(--accent); margin-bottom: 10px;">ยอดเยี่ยมมาก!</h3>
+                    <p>การฝึกฝนจะทำให้เราเก่งขึ้น<br>ลองกลับไปทบทวนข้อที่ยังจำไม่ได้อีกรอบนะ</p>
+                </div>
+
+                <button class="btn-main" style="background-color: var(--primary);" onclick="location.reload()">🔄 ลองทำใหม่อีกครั้ง</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        พัฒนาโดย ครูนทีธร เหล่าโสด<br>
+        ครู โรงเรียนบ้านนาดินดำ
+    </footer>
+</div>
+
+<script>
+    // --- 1. ข้อมูลข้อสอบ (Database) ---
+    // ปรนัย 20 ข้อ
+    const part1Questions = [
+        {
+            id: 1,
+            q: "\"ภูมิปัญญาไทย\" หมายถึงอะไร?",
+            options: ["ความรู้ที่บรรพบุรุษสร้างและถ่ายทอดมา", "สินค้าจากต่างประเทศ", "เทคโนโลยีจากอเมริกา", "การเลียนแบบเกาหลี"],
+            correct: 0,
+            explain: "ภูมิปัญญาไทย คือ ความรู้ ความสามารถ ที่บรรพบุรุษของเราสร้างสรรค์ขึ้นเพื่อแก้ปัญหาและถ่ายทอดต่อๆ กันมาจ้ะ"
+        },
+        {
+            id: 2,
+            q: "สถาปัตยกรรมที่เป็น \"สุดยอดศิลปะไทย\" สมัยรัตนโกสินทร์ คือที่ใด?",
+            options: ["ตึกใบหยก", "วัดพระแก้ว (วัดพระศรีรัตนศาสดาราม)", "ไอคอนสยาม", "สะพานพระราม 8"],
+            correct: 1,
+            explain: "วัดพระแก้ว ถือเป็นสุดยอดสถาปัตยกรรมไทยที่งดงามที่สุดในสมัยรัตนโกสินทร์นะ"
+        },
+        {
+            id: 3,
+            q: "สมัยรัชกาลที่ 2 ได้รับยกย่องว่าเป็น \"ยุคทอง\" ของเรื่องใด?",
+            options: ["การทำสงคราม", "วรรณคดีและบทกวี", "การค้าขาย", "การสร้างรถไฟ"],
+            correct: 1,
+            explain: "รัชกาลที่ 2 ทรงโปรดปรานบทกวีมาก จนได้ชื่อว่า ยุคทองแห่งวรรณคดี (เช่น เรื่องสังข์ทอง, ขุนช้างขุนแผน)"
+        },
+        {
+            id: 4,
+            q: "กวีเอกของโลก ผู้แต่ง \"พระอภัยมณี\" คือใคร?",
+            options: ["นายขนมต้ม", "ชาวบ้านบางระจัน", "สุนทรภู่", "พระยาพิชัย"],
+            correct: 2,
+            explain: "สุนทรภู่ ได้รับยกย่องจาก UNESCO ให้เป็นกวีเอกของโลก ผลงานดังคือ พระอภัยมณี"
+        },
+        {
+            id: 5,
+            q: "\"วัดโพธิ์\" (วัดพระเชตุพนฯ) โด่งดังเรื่องภูมิปัญญาด้านใด?",
+            options: ["การนวดแผนไทยและสมุนไพร", "การทำอาหาร", "การฟันดาบ", "การรำไทย"],
+            correct: 0,
+            explain: "วัดโพธิ์ เปรียบเหมือนมหาวิทยาลัยแห่งแรก โด่งดังเรื่องตำรานวดแผนไทยและฤาษีดัดตนจ้ะ"
+        },
+        {
+            id: 6,
+            q: "ใครนำ \"การแพทย์แผนปัจจุบัน\" และการผ่าตัด เข้ามาไทยคนแรก?",
+            options: ["หมอบรัดเลย์", "เซอร์จอห์น เบาว์ริง", "ท้าวทองกีบม้า", "อ.ศิลป์ พีระศรี"],
+            correct: 0,
+            explain: "หมอบรัดเลย์ (Dr. Dan Beach Bradley) เป็นมิชชันนารีผู้นำการผ่าตัดและการพิมพ์เข้ามาในไทย"
+        },
+        {
+            id: 7,
+            q: "สิ่งพิมพ์ฉบับแรกของไทย โดยหมอบรัดเลย์ มีชื่อว่าอะไร?",
+            options: ["ไทยรัฐ", "เดลินิวส์", "บางกอกรีคอร์เดอร์", "ขายหัวเราะ"],
+            correct: 2,
+            explain: "หนังสือพิมพ์ฉบับแรกชื่อ 'บางกอกรีคอร์เดอร์' (Bangkok Recorder) จำชื่อนี้ไว้นะ"
+        },
+        {
+            id: 8,
+            q: "ร.3 ทรงสนับสนุนการค้ากับชาติใดมากที่สุด จนได้ฉายา \"เจ้าสัว\"?",
+            options: ["อังกฤษ", "จีน", "ญี่ปุ่น", "อินเดีย"],
+            correct: 1,
+            explain: "รัชกาลที่ 3 ทรงเก่งการค้าขายกับ 'จีน' มาก จนพระบิดาเรียกว่า เจ้าสัว"
+        },
+        {
+            id: 9,
+            q: "\"ส้มตำ ต้มยำกุ้ง ผัดไทย\" เป็นภูมิปัญญาด้านใด?",
+            options: ["อาหารและโภชนาการ", "ที่อยู่อาศัย", "การแต่งกาย", "การรักษาโรค"],
+            correct: 0,
+            explain: "ชัดเจนเลย! นี่คือภูมิปัญญาด้านอาหารที่โด่งดังไปทั่วโลก"
+        },
+        {
+            id: 10,
+            q: "การนำ \"ฟ้าทะลายโจร ขิง ข่า\" มาใช้รักษาโรค เป็นภูมิปัญญาด้านใด?",
+            options: ["ศิลปกรรม", "เกษตรกรรม", "แพทย์แผนไทย", "วรรณกรรม"],
+            correct: 2,
+            explain: "การใช้สมุนไพรรักษาโรค จัดเป็นภูมิปัญญาด้านการแพทย์แผนไทยจ้ะ"
+        },
+        {
+            id: 11,
+            q: "ใครคือ \"บิดาแห่งประวัติศาสตร์ไทย\"?",
+            options: ["กรมพระยาดำรงราชานุภาพ", "จอมพล ป.", "ม.ร.ว.คึกฤทธิ์", "พระยาอนุมานราชธน"],
+            correct: 0,
+            explain: "สมเด็จฯ กรมพระยาดำรงราชานุภาพ ทรงวางรากฐานการศึกษาประวัติศาสตร์ไทย"
+        },
+        {
+            id: 12,
+            q: "ชาวต่างชาติผู้ก่อตั้ง ม.ศิลปากร และสอนศิลปะสากล?",
+            options: ["หมอบรัดเลย์", "ศาสตราจารย์ศิลป์ พีระศรี", "หมอสมิธ", "บาทหลวงปาลเลอกัวซ์"],
+            correct: 1,
+            explain: "อาจารย์ศิลป์ พีระศรี (เดิมชื่อ คอร์ราโด เฟโรชี) เป็นผู้ปั้นอนุสาวรีย์สำคัญๆ และก่อตั้ง ม.ศิลปากร"
+        },
+        {
+            id: 13,
+            q: "ประเพณีใดแสดงความกตัญญูต่อ \"แม่น้ำ\"?",
+            options: ["สงกรานต์", "ลอยกระทง", "เข้าพรรษา", "บวชนาค"],
+            correct: 1,
+            explain: "ลอยกระทง ทำเพื่อขอขมาพระแม่คงคา (แม่น้ำ) ที่เราได้ใช้ประโยชน์"
+        },
+        {
+            id: 14,
+            q: "วันสงกรานต์ ควรทำกิจกรรมใดเพื่อสืบสานวัฒนธรรม?",
+            options: ["รดน้ำดำหัวผู้ใหญ่", "ขับรถซิ่ง", "ดื่มสุรา", "นอนหลับ"],
+            correct: 0,
+            explain: "การรดน้ำดำหัว เป็นการแสดงความเคารพและขอพรจากผู้ใหญ่ในวันปีใหม่ไทย"
+        },
+        {
+            id: 15,
+            q: "ภูมิปัญญาการ \"ลงรักปิดทอง\" มักพบที่ใด?",
+            options: ["จานข้าว", "ประตูและหน้าต่างวัด", "ถนน", "เสื้อผ้า"],
+            correct: 1,
+            explain: "การลงรักปิดทอง เป็นศิลปะช่างสิบหมู่ มักทำที่บานประตูหน้าต่างวัด หรือตู้พระธรรม"
+        },
+        {
+            id: 16,
+            q: "รัชกาลที่ 5 ทรงยกเลิกสิ่งใด เพื่อให้คนไทยมีอิสระ?",
+            options: ["การเกณฑ์ทหาร", "การสอบไล่", "การเลิกทาส", "การเก็บภาษี"],
+            correct: 2,
+            explain: "การเลิกทาส ทำให้คนไทยทุกคนเป็นไทแก่ตัว มีอิสระ ไม่ต้องเป็นสมบัติของนายเงินอีกต่อไป"
+        },
+        {
+            id: 17,
+            q: "\"ศิลาจารึก\" มีความสำคัญอย่างไร?",
+            options: ["ใช้อาวุธ", "ใช้บันทึกเรื่องราวและตัวอักษร", "ทำนายดวง", "ใช้แทนเงิน"],
+            correct: 1,
+            explain: "ศิลาจารึก คือการบันทึกประวัติศาสตร์ลงบนหิน เป็นหลักฐานลายลักษณ์อักษรที่สำคัญมาก"
+        },
+        {
+            id: 18,
+            q: "เอกลักษณ์เด่นของอาหารไทยคือ?",
+            options: ["รสจืด", "เน้นแป้งเนย", "ครบรสและใช้สมุนไพร", "กินด้วยมีดส้อม"],
+            correct: 2,
+            explain: "อาหารไทยเด่นที่ความกลมกล่อม ครบรส (เปรี้ยว หวาน มัน เค็ม เผ็ด) และมีประโยชน์จากสมุนไพร"
+        },
+        {
+            id: 19,
+            q: "ประโยชน์ของการอนุรักษ์วัฒนธรรมไทยคือ?",
+            options: ["ดูเท่", "แสดงเอกลักษณ์และความสามัคคี", "ขายของแพง", "กีดกันต่างชาติ"],
+            correct: 1,
+            explain: "วัฒนธรรมช่วยรวมใจคนในชาติให้เป็นหนึ่งเดียวกัน และแสดงความเป็นไทยให้โลกเห็น"
+        },
+        {
+            id: 20,
+            q: "นักเรียนช่วยสืบสานภูมิปัญญาไทยง่ายๆ อย่างไร?",
+            options: ["แต่งชุดไทยทุกวัน", "ภูมิใจและปฏิบัติตามมารยาทไทย", "บังคับเพื่อนพูดราชาศัพท์", "บริจาคเงินหมดตัว"],
+            correct: 1,
+            explain: "ง่ายที่สุดคือเริ่มที่ตัวเรา เช่น การไหว้สวยๆ การยิ้มแย้ม และภูมิใจในความเป็นไทยจ้ะ"
+        }
+    ];
+
+    // จับคู่ 10 ข้อ
+    const part2Matching = [
+        { id: 21, q: "กวีเอกของโลก แต่งเรื่องพระอภัยมณี", correct: "B", ansLabel: "ข. สุนทรภู่" },
+        { id: 22, q: "ผู้นำการผ่าตัดและพิมพ์หนังสือคนแรก", correct: "A", ansLabel: "ก. หมอบรัดเลย์" },
+        { id: 23, q: "บิดาแห่งประวัติศาสตร์ไทย", correct: "C", ansLabel: "ค. กรมพระยาดำรงฯ" },
+        { id: 24, q: "ผู้ก่อตั้ง ม.ศิลปากร สอนงานปั้น", correct: "D", ansLabel: "ง. ศิลป์ พีระศรี" },
+        { id: 25, q: "พระมหากษัตริย์ผู้ทรง \"เลิกทาส\"", correct: "E", ansLabel: "จ. รัชกาลที่ 5" },
+        { id: 26, q: "สถานที่จารึกความรู้และการนวดแผนไทย", correct: "F", ansLabel: "ฉ. วัดโพธิ์" },
+        { id: 27, q: "ประเพณีขอขมาแม่น้ำคงคา", correct: "G", ansLabel: "ช. ลอยกระทง" },
+        { id: 28, q: "อาหารไทยชื่อดังระดับโลก มีกุ้งเป็นหลัก", correct: "H", ansLabel: "ซ. ต้มยำกุ้ง" },
+        { id: 29, q: "การแสดงพื้นบ้านที่ใช้ \"หุ่น\" ตัวเล็กๆ", correct: "I", ansLabel: "ฌ. หุ่นกระบอก" },
+        { id: 30, q: "ผ้าไทยที่มีชื่อเสียงไปทั่วโลก", correct: "J", ansLabel: "ญ. ผ้าไหมไทย" }
+    ];
+
+    const matchingChoices = [
+        { val: "", label: "-- เลือกคำตอบ --" },
+        { val: "A", label: "ก. หมอบรัดเลย์" },
+        { val: "B", label: "ข. สุนทรภู่" },
+        { val: "C", label: "ค. สมเด็จฯ กรมพระยาดำรงราชานุภาพ" },
+        { val: "D", label: "ง. ศาสตราจารย์ศิลป์ พีระศรี" },
+        { val: "E", label: "จ. รัชกาลที่ 5 (ร.5)" },
+        { val: "F", label: "ฉ. วัดโพธิ์" },
+        { val: "G", label: "ช. ลอยกระทง" },
+        { val: "H", label: "ซ. ต้มยำกุ้ง" },
+        { val: "I", label: "ฌ. หุ่นกระบอก" },
+        { val: "J", label: "ญ. ผ้าไหมไทย" }
+    ];
+
+    // --- 2. State Management ---
+    let currentPart1Index = 0;
+    let scorePart1 = 0;
+    let scorePart2 = 0;
+
+    // --- 3. Functions ---
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function startExam() {
+        showPage('page-part1');
+        loadQuestionPart1();
+    }
+
+    // --- Part 1 Logic ---
+    function loadQuestionPart1() {
+        const qData = part1Questions[currentPart1Index];
+        
+        // Update Progress
+        document.getElementById('p1-current').innerText = currentPart1Index + 1;
+        const progressPercent = ((currentPart1Index) / part1Questions.length) * 100;
+        document.getElementById('p1-progress').style.width = progressPercent + '%';
+
+        // Render Question
+        document.getElementById('p1-question-text').innerText = `${qData.id}. ${qData.q}`;
+        
+        // Render Options
+        const optsContainer = document.getElementById('p1-options');
+        optsContainer.innerHTML = '';
+        
+        qData.options.forEach((optText, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = optText; // ใช้ innerHTML เผื่อมีตัวหนา
+            btn.onclick = () => checkAnswerPart1(index, btn);
+            optsContainer.appendChild(btn);
+        });
+
+        // Hide Feedback & Next Button
+        document.getElementById('p1-feedback').style.display = 'none';
+        document.getElementById('p1-next-btn').style.display = 'none';
+    }
+
+    function checkAnswerPart1(selectedIndex, btnElement) {
+        // Disable click on all buttons
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.disabled = true);
+
+        const qData = part1Questions[currentPart1Index];
+        const isCorrect = selectedIndex === qData.correct;
+        const feedbackBox = document.getElementById('p1-feedback');
+
+        // Style buttons
+        if (isCorrect) {
+            btnElement.classList.add('correct', 'selected');
+            scorePart1++;
+            document.getElementById('fb-title').innerText = "เก่งมาก! ถูกต้องครับ 🎉";
+            document.getElementById('fb-title').style.color = "#27ae60";
+        } else {
+            btnElement.classList.add('wrong', 'selected');
+            buttons[qData.correct].classList.add('correct'); // Show real answer
+            document.getElementById('fb-title').innerText = "ยังไม่ถูกนะ ข้อที่ถูกคือ...";
+            document.getElementById('fb-title').style.color = "#d35400";
+        }
+
+        // Show Explanation
+        document.getElementById('fb-text').innerText = qData.explain;
+        feedbackBox.style.display = 'block';
+        feedbackBox.style.animation = 'fadeIn 0.5s';
+
+        // Show Next Button
+        document.getElementById('p1-next-btn').style.display = 'block';
+    }
+
+    function nextQuestionPart1() {
+        currentPart1Index++;
+        if (currentPart1Index < part1Questions.length) {
+            loadQuestionPart1();
+        } else {
+            // จบ Part 1
+            showPage('page-part2');
+            loadPart2();
+        }
+    }
+
+    // --- Part 2 Logic ---
+    function loadPart2() {
+        const container = document.getElementById('p2-container');
+        container.innerHTML = '';
+
+        part2Matching.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'matching-item';
+            div.innerHTML = `
+                <p>${item.id}. ${item.q}</p>
+                <select id="p2-select-${item.id}">
+                    ${matchingChoices.map(c => `<option value="${c.val}">${c.label}</option>`).join('')}
+                </select>
+                <div id="p2-res-${item.id}" class="matching-result"></div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function checkPart2() {
+        scorePart2 = 0;
+        let allAnswered = true;
+
+        part2Matching.forEach(item => {
+            const select = document.getElementById(`p2-select-${item.id}`);
+            const resultDiv = document.getElementById(`p2-res-${item.id}`);
+            const userVal = select.value;
+
+            if (userVal === "") {
+                allAnswered = false;
+            }
+
+            // Lock select
+            select.disabled = true;
+
+            if (userVal === item.correct) {
+                scorePart2++;
+                resultDiv.innerHTML = `<span class="text-correct">✅ ถูกต้อง (${item.ansLabel})</span>`;
+                select.style.border = "2px solid var(--success)";
+                select.style.backgroundColor = "#eaffea";
+            } else {
+                resultDiv.innerHTML = `<span class="text-wrong">❌ เฉลย: ${item.ansLabel}</span>`;
+                select.style.border = "2px solid #ff6b6b";
+            }
+        });
+
+        // Hide Submit, Show Next
+        document.getElementById('p2-submit-btn').style.display = 'none';
+        document.getElementById('p2-next-btn').style.display = 'block';
+        
+        // Scroll to top of Part 2 to see results
+        document.getElementById('page-part2').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function goToPart3() {
+        showPage('page-part3');
+    }
+
+    // --- Part 3 Logic ---
+    function submitPart3() {
+        const answer = document.getElementById('p3-answer').value;
+        if (answer.trim().length === 0) {
+            alert("ลองพิมพ์คำตอบสั้นๆ ดูหน่อยนะ ผิดไม่เป็นไรครับ");
+            return;
+        }
+
+        document.getElementById('p3-feedback').style.display = 'block';
+        document.getElementById('p3-submit-btn').style.display = 'none';
+        document.getElementById('p3-next-btn').style.display = 'block';
+        document.getElementById('p3-answer').disabled = true;
+    }
+
+    function finishExam() {
+        showPage('page-summary');
+        
+        const totalScore = scorePart1 + scorePart2;
+        const maxScore = 30; // Part1(20) + Part2(10) (Part3 ไม่คิดคะแนนในระบบ)
+        
+        // Animation นับเลข
+        let currentNum = 0;
+        const scoreDisplay = document.getElementById('total-score');
+        const interval = setInterval(() => {
+            if (currentNum >= totalScore) {
+                clearInterval(interval);
+            } else {
+                currentNum++;
+                scoreDisplay.innerText = currentNum;
+            }
+        }, 50);
+
+        // ข้อความให้กำลังใจ
+        const cheerMsg = document.getElementById('cheer-msg');
+        if (totalScore >= 20) {
+            cheerMsg.innerText = "สุดยอดไปเลย! แชมป์ประวัติศาสตร์ 🏆";
+        } else if (totalScore >= 10) {
+            cheerMsg.innerText = "ทำได้ดีแล้ว! ฝึกอีกนิดเก่งแน่นอน ✌️";
+        } else {
+            cheerMsg.innerText = "ไม่เป็นไรนะ! ลองทำใหม่อีกรอบ จำได้ชัวร์ 💪";
+        }
+    }
+
+</script>
+
+</body>
+</html>
